@@ -72,7 +72,7 @@ pwsh -File .\bin\install-hydra-cli.ps1   # Windows
 
 Copy `.env.example` → `.env` only if you need API keys for optional features. Prefer CLI logins when possible. **Never commit `.env`.**
 
-In the GUI, use **Diagnostics** to confirm `claude`, `copilot`, and `codex` are on PATH. Auth method is not checked on purpose.
+In the GUI, use **Diagnostics** to confirm `claude`, `copilot`, and `codex` are on PATH. Auth method is not checked on purpose. Each agent's model menu saves that agent's active model in `hydra.config.json`.
 
 ### First-run checklist
 
