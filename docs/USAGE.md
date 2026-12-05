@@ -160,6 +160,7 @@ node lib/hydra-operator.mjs prompt="..." # One-shot mode
 | `:mode handoff` | Direct handoffs (fast, no triage) |
 | `:mode council` | Full council deliberation |
 | `:mode dispatch` | Headless pipeline |
+| `:mode economy` / `balanced` / `performance` | Set routing mode. Economy boosts the local LLM; performance favors cloud. Model overrides stay. |
 | `:model` | Show active models + reasoning effort |
 | `:model claude=sonnet` | Switch agent model |
 | `:model:select [agent]` | Interactive model + effort picker |

@@ -147,8 +147,19 @@ function readPrompt() {
 }
 
 async function snapshot() {
-  const res = await fetch('/api/snapshot');
-  const data = await res.json();
+  let data;
+  try {
+    const res = await fetch('/api/snapshot');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    data = await res.json();
+  } catch {
+    const daemon = $('daemon');
+    if (daemon) {
+      daemon.className = 'pill off';
+      daemon.textContent = t('daemonOff');
+    }
+    return;
+  }
   const home = data.hydraRoot || 'C:\\Hydra';
   const root = data.projectRoot || '';
   const same = root && home && root.replace(/\\+$/, '').toLowerCase() === home.replace(/\\+$/, '').toLowerCase();
@@ -188,8 +199,15 @@ async function snapshot() {
     const modelName = data.models?.[name] || '—';
     $(`m-${name}`).textContent = modelName;
     const menu = card.querySelector('.model-menu');
-    if (menu && !menu.dataset.touched && [...menu.options].some((opt) => opt.value === modelName)) {
-      menu.value = modelName;
+    if (menu && modelName && modelName !== '—') {
+      if (![...menu.options].some((opt) => opt.value === modelName)) {
+        const opt = document.createElement('option');
+        opt.value = modelName;
+        opt.textContent = modelName;
+        menu.appendChild(opt);
+      }
+      if (menu.value === modelName) delete menu.dataset.touched;
+      if (!menu.dataset.touched) menu.value = modelName;
     }
     if (status === 'working' || status === 'hanging') agentsWorking = true;
   }
@@ -420,8 +438,20 @@ $('btn-send').onclick = async () => {
 const ONE_NAMES = { claude: 'Claude', opus: 'Copilot', codex: 'Codex' };
 
 document.querySelectorAll('.model-menu').forEach((menu) => {
-  menu.addEventListener('change', () => {
+  menu.addEventListener('change', async () => {
+    const agent = menu.dataset.agent;
+    const model = menu.value;
+    if (!agent || !model) return;
     menu.dataset.touched = '1';
+    try {
+      const data = await post('/api/model', { agent, model });
+      const saved = data.model || model;
+      const label = document.getElementById(`m-${agent}`);
+      if (label) label.textContent = saved;
+      setHint(t('modelSaved', { name: ONE_NAMES[agent] || agent, model: saved }));
+    } catch (err) {
+      setHint(err.message, true);
+    }
   });
 });
 
